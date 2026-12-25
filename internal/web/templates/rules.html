@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="narrow">
+<h1>Training rules</h1>
+<p class="lead">Everything the planner follows, and how well each rule is supported. This is not medical advice.</p>
+<ol class="group numbered">
+{{range .Data}}<li><div><p>{{.Text}}</p><p class="hint"><b>{{if eq .Basis "study"}}From a study.{{else}}Coaching practice.{{end}}</b> {{.Source}}</p></div></li>{{end}}
+</ol>
+</div>
+{{end}}

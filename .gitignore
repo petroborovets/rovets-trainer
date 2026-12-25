@@ -1,0 +1,6 @@
+/dist/
+/rovets-trainer
+/rovets-trainer.exe
+*.db
+.DS_Store
+/Rovets Trainer.app/

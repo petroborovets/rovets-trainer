@@ -1,0 +1,17 @@
+{{define "content"}}
+<div class="narrow">
+<h1>{{if .Data}}Change your key{{else}}Connect your account{{end}}</h1>
+<p class="lead">This app reaches your Garmin through <a href="https://intervals.icu" target="_blank" rel="noreferrer">intervals.icu</a>, a free training platform.</p>
+<ol class="group numbered">
+  <li><span>Create an account there and connect Garmin in Settings. Turn on activity download, wellness download and "Upload planned workouts".</span></li>
+  <li><span>Set your cycling FTP in Settings.</span></li>
+  <li><span>Open Settings, then Developer Settings, and copy your API key.</span></li>
+</ol>
+<h2><label for="key">API key</label></h2>
+<form method="post" action="/setup">
+  <input id="key" name="key" type="password" autocomplete="off" spellcheck="false" required>
+  <p class="hint">Stays on this computer, in the system keychain.</p>
+  <button class="primary wide">Connect</button>
+</form>
+</div>
+{{end}}

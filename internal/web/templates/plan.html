@@ -1,0 +1,119 @@
+{{define "shape"}}<svg class="shape" viewBox="0 0 {{.Width}} {{.Height}}" preserveAspectRatio="none" aria-hidden="true">{{range .Bars}}<polygon class="z{{.Zone}}" points="{{.Points}}"/>{{end}}</svg>{{end}}
+
+{{define "status"}}<span class="status {{.Class}}">{{if .Icon}}<span aria-hidden="true">{{.Icon}}</span> {{end}}{{.Text}}</span>{{end}}
+
+{{define "content"}}{{with .Data}}
+<div class="head">
+  <div>
+    <h1>Calendar</h1>
+    {{if .Hours}}<p class="sub">{{if .Event}}{{.Event.Name}} {{.Event.In}}{{else}}Raise FTP{{end}} · {{.Hours}} hours a week{{if .FTP}} · FTP {{.FTP}} W{{end}}</p>{{end}}
+  </div>
+  <div class="actions">
+  {{if .Weeks}}
+    {{with .Next}}{{if .Ready}}
+    <form method="post" action="/send"><input type="hidden" name="week" value="{{.Week}}"><button>Send week of {{.Label}} to Garmin</button></form>
+    {{end}}{{end}}
+    <button class="quiet" popovertarget="clear">Clear plan</button>
+  {{end}}
+  </div>
+</div>
+{{if .Weeks}}
+<div class="detail small" id="clear" popover role="dialog" aria-label="Clear plan">
+  <h3>Clear the whole plan?</h3>
+  <p>This removes every workout from this app{{if not .OnlyHere}}, and takes the coming ones off your intervals.icu calendar. Rides you've done and workouts you changed there are kept{{end}}. It can't be undone, but you can create a new plan at any time.</p>
+  <div class="row">
+    <form method="post" action="/clear"><button class="danger">Clear plan</button></form>
+    <button popovertarget="clear" popovertargetaction="hide">Keep it</button>
+  </div>
+</div>
+<p class="note">{{if .OnlyHere}}This plan is only on this computer. {{end}}{{with .Next}}{{if .Ready}}Send a week when you want to ride it from your Garmin.{{else}}You can send the week of {{.Label}} from {{.Opens}}.{{end}}{{end}}</p>
+{{end}}
+{{if .Offline}}<div class="flash bad"><p><b>Problem:</b> {{.Offline}}</p>{{if .Weeks}}<p>This is the plan saved on this computer. Changes you made on your intervals.icu calendar aren't shown.</p>{{end}}</div>{{end}}
+
+{{if or .Event .Daily}}
+<div class="summary">
+{{with .Daily}}
+<section class="panel daily" aria-label="Today">
+  <p class="eyebrow">Today</p>
+  <h2><span class="badge {{.Class}}" aria-hidden="true">{{if eq .Class "good"}}✓{{else}}!{{end}}</span> {{.Title}}</h2>
+  {{if .Long}}<p class="note">An easier week usually helps more than pushing on. If you feel unwell or this doesn't improve, talk to a doctor.</p>{{end}}
+  {{if .Signals}}<ul class="signals">{{range .Signals}}<li><span class="name"><b>{{.Name}}</b> {{.Period}}</span><span class="value"><b>{{.Value}}</b> {{.Unit}}</span><span class="status{{if not .OK}} bad{{end}}">{{.Note}}</span></li>{{end}}</ul>{{end}}
+  {{if and .Missing .Signals}}<p class="hint">{{.Missing}}</p>{{else if .Missing}}<p class="hint">{{.Missing}} See Connection for what arrives.</p>{{end}}
+  {{if .EffortText}}<p>{{.EffortText}}</p>{{end}}
+  <div class="row">
+  {{if .Week}}<form method="post" action="/ease-week"><button class="primary">Make the next 7 days easy</button></form>
+  {{else if .Today}}<form method="post" action="/session/{{.Today.ID}}/easy"><button class="primary">Make today's {{.Today.Kind}} easy</button></form>{{end}}
+  {{if lt .Effort 0}}<form method="post" action="/adjust-effort"><button>One interval less for 2 weeks</button></form>{{end}}
+  {{if gt .Effort 0}}<form method="post" action="/adjust-effort"><button>One interval more for 2 weeks</button></form>{{end}}
+  </div>
+</section>
+{{end}}
+{{with .Event}}
+<section class="panel event" aria-label="Target event">
+  <p class="eyebrow">Target event</p>
+  <h2>{{.Name}}</h2>
+  <p class="note">{{.Date}}</p>
+  <p>{{.Road}}</p>
+</section>
+{{end}}
+</div>
+{{end}}
+
+{{if not .Weeks}}
+<section class="none">
+  <img src="/static/icon.svg" alt="">
+  <h2>You have no plan.</h2>
+  <p>A new one uses your answers in <a href="/profile">Training Plan</a> and stays on this computer until you send a week.</p>
+  <form method="post" action="/create"><button class="primary">Create a 4-week plan</button></form>
+</section>
+{{end}}
+{{if .Weeks}}
+<ul class="legend"><li>Percent of FTP:</li>{{range $i, $z := .Zones}}<li><i class="swatch z{{$i}}n"></i>{{$z}}</li>{{end}}</ul>
+{{end}}
+
+{{range $week := .Weeks}}
+<section class="week">
+  <h2>{{.Label}}{{if .Current}} <small>this week</small>{{end}}{{if .Phase}} <small>{{.Phase}}</small>{{else if .Recovery}} <small>Recovery week</small>{{end}}
+    {{if .Total}}<span class="total">{{.Total}} · load about {{.Load}}</span>{{end}}</h2>
+  <div class="days">
+  {{range .Days}}
+    <div class="day{{if .Today}} today{{end}}{{if not .Cards}} empty{{end}}">
+      <div class="date"><b>{{.Name}}</b> {{.Date}}{{if .Today}} · today{{end}}</div>
+      {{if and $week.Planned (not .Cards)}}<div class="rest">Rest</div>{{end}}
+      {{range .Cards}}
+      {{if .Own}}
+      <div class="card own"><span class="kind">{{.Name}}</span><span class="meta">{{.Length}}</span>{{template "status" .Status}}</div>
+      {{else}}
+      <button class="card {{.Status.Class}}" popovertarget="{{.ID}}">
+        <span class="kind">{{.Kind}}</span>
+        <span class="meta">{{.Length}} · load {{.Load}}</span>
+        {{template "shape" .Small}}
+        {{template "status" .Status}}
+      </button>
+      <div class="detail" id="{{.ID}}" popover role="dialog" aria-label="{{.Name}}">
+        <div class="detail-head"><div><h3>{{.Name}}</h3><p class="sub">{{.When}} · {{.Length}} · load about {{.Load}}</p></div>
+        <button class="close" popovertarget="{{.ID}}" popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9"/></svg></button></div>
+        <svg class="shape large" role="img" aria-label="Shape of the workout, the same steps are listed below">
+          {{$large := .Large}}{{range .Large.Bars}}<g class="bar">
+            <svg viewBox="0 0 {{$large.Width}} {{$large.Height}}" preserveAspectRatio="none"><rect x="{{.X}}" width="{{.Width}}" height="{{$large.Height}}"/><polygon class="z{{.Zone}}" points="{{.Points}}"/></svg>
+            {{with .Tip}}<g transform="translate({{.Shift}} 8)"><foreignObject class="tip" x="{{.Center}}%" y="100%" width="260" height="82"><div><b>{{.Part}}</b> · {{.Effort}}<br>{{.Target}}<br><span class="sub">{{.When}}</span></div></foreignObject></g>{{end}}
+          </g>{{end}}
+          <svg viewBox="0 0 {{.Large.Width}} {{.Large.Height}}" preserveAspectRatio="none"><line class="ftp" x1="0" x2="{{.Large.Width}}" y1="{{.Large.FTPLine}}" y2="{{.Large.FTPLine}}"/></svg>
+        </svg>
+        <p class="caption">The dashed line is your FTP. Point at a bar for its details.</p>
+        <table>
+          <thead><tr><th>Part</th><th>Time</th><th>Power</th></tr></thead>
+          <tbody>{{range .Steps}}<tr><td>{{.Part}}</td><td>{{.Length}}</td><td><i class="swatch s{{.Zone}}"></i>{{.Target}}</td></tr>{{end}}</tbody>
+        </table>
+        <p>{{.Why}}</p>
+        <div class="detail-foot">{{template "status" .Status}}{{if .Edit}}<a class="button primary" href="/session/{{.Edit}}">Move or change</a>{{end}}</div>
+      </div>
+      {{end}}
+      {{end}}
+    </div>
+  {{end}}
+  </div>
+</section>
+{{end}}
+{{if .Weeks}}<p class="note">Click a workout to move or change it. You can also do that on your <a href="https://intervals.icu" target="_blank" rel="noreferrer">intervals.icu calendar</a> once it's sent: this app shows the change and never overwrites it.</p>{{end}}
+{{end}}{{end}}

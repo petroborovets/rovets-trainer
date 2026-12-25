@@ -1,0 +1,39 @@
+{{define "content"}}{{with .Data}}
+<div class="narrow">
+<h1>{{if .New}}Tell us about your week{{else}}Training Plan{{end}}</h1>
+<p class="lead">{{if .New}}Your plan is built around this. You can change it at any time.{{else}}{{if .HasPlan}}Saving a change rebuilds the weeks you haven't sent, including any workouts you edited in them. Weeks you already sent stay as they are.{{else}}Your next plan will use these answers.{{end}}{{end}}</p>
+<form method="post" action="/profile">
+  <fieldset>
+    <legend>Weekly hours</legend>
+    <div class="group">
+      <div class="line wraps"><span>Hours you can ride in a normal week</span>
+        <span class="field row"><label>From <input name="min" inputmode="decimal" value="{{.MinHours}}" size="4" required></label>
+        <label>to <input name="max" inputmode="decimal" value="{{.MaxHours}}" size="4" required></label></span></div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Days</legend>
+    <div class="group table">
+    <table class="choices">
+      <thead><tr><th></th><th>I can ride</th><th>Long ride</th></tr></thead>
+      <tbody>
+      {{range .Days}}<tr><th scope="row">{{.Name}}</th>
+        <td><input type="checkbox" name="day" value="{{.Value}}" aria-label="I can ride on {{.Name}}"{{if .Ride}} checked{{end}}></td>
+        <td><input type="radio" name="long" value="{{.Value}}" aria-label="Long ride on {{.Name}}"{{if .Long}} checked{{end}}></td></tr>{{end}}
+      </tbody>
+    </table>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Target event, if you have one</legend>
+    <div class="group">
+      <div class="line"><label for="event">Name</label><input class="field" id="event" name="event" value="{{.Event.Name}}" maxlength="80"></div>
+      <div class="line"><label for="event_date">Date</label><input class="field" id="event_date" name="event_date" type="date" value="{{.Event.Date}}"></div>
+      <div class="line"><label for="event_hours">Hours it takes</label><input class="field" id="event_hours" name="event_hours" inputmode="decimal" value="{{.Event.Hours}}" size="4"></div>
+    </div>
+    <p class="hint under">Your plan builds towards this day and gets lighter just before it. Without an event, it simply raises your FTP. Leave the hours empty if you don't know. To remove an event, clear its name and date.</p>
+  </fieldset>
+  <button class="primary wide">{{if .New}}Make my plan{{else}}{{if .HasPlan}}Save and update my plan{{else}}Save{{end}}{{end}}</button>
+</form>
+</div>
+{{end}}{{end}}

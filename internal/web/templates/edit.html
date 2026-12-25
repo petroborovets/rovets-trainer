@@ -1,0 +1,42 @@
+{{define "content"}}{{with .Data}}
+<div class="narrow">
+<p class="back"><a href="/">‹ Back to the calendar</a></p>
+<h1>{{.Name}}</h1>
+<p class="lead">{{.When}} · {{.Total}}</p>
+<div class="group pad"><svg class="shape large" viewBox="0 0 {{.Shape.Width}} {{.Shape.Height}}" preserveAspectRatio="none" role="img" aria-label="Shape of the saved workout, the same steps are listed below">{{range .Shape.Bars}}<polygon class="z{{.Zone}}" points="{{.Points}}"/>{{end}}</svg></div>
+{{if .Sent}}<p class="hint under">This workout is on your intervals.icu calendar. Changes here also go there and to Garmin.</p>{{end}}
+
+<h2>Move</h2>
+<form method="post" action="/session/{{.ID}}/move" class="group"><div class="line">
+  <select name="day" aria-label="Day">{{range .Days}}<option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+  <button class="field">Move</button></div>
+</form>
+
+{{if not .Easy}}
+<h2>Feeling tired?</h2>
+<form method="post" action="/session/{{.ID}}/easy"><button>Make it an easy ride, up to 1 hour</button></form>
+{{end}}
+
+<h2>Steps</h2>
+<form method="post" action="/session/{{.ID}}/steps">
+  <div class="group table"><table class="steps">
+    <thead><tr><th>Part</th><th>Times</th><th>Minutes</th><th>Power, % of FTP</th></tr></thead>
+    <tbody>
+    {{range $b := .Blocks}}{{range $i, $s := .Steps}}<tr>
+      <td>{{if eq $i 0}}{{$b.Name}}{{else}}then{{end}}</td>
+      <td>{{if and (eq $i 0) $b.Repeats}}<input name="{{$b.Field}}" value="{{$b.Repeat}}" size="3" inputmode="numeric" aria-label="{{$b.Name}}, times" required>{{end}}</td>
+      <td><input name="min{{$s.Field}}" value="{{$s.Minutes}}" size="4" inputmode="decimal" aria-label="{{$b.Name}}, minutes" required></td>
+      <td><input name="low{{$s.Field}}" value="{{$s.Low}}" size="3" inputmode="numeric" aria-label="{{$b.Name}}, power from" required> {{if $s.Ramp}}rising or falling to{{else}}to{{end}} <input name="high{{$s.Field}}" value="{{$s.High}}" size="3" inputmode="numeric" aria-label="{{$b.Name}}, power to" required></td>
+    </tr>{{end}}{{end}}
+    </tbody>
+  </table></div>
+  <p class="hint under">Set minutes to 0 to leave a step out.</p>
+  <button class="primary wide">Save steps</button>
+</form>
+
+<details class="remove"><summary>Remove this workout</summary>
+<p>It disappears from your plan{{if .Sent}} and your intervals.icu calendar{{end}}. This can't be undone.</p>
+<form method="post" action="/session/{{.ID}}/remove"><button class="danger">Remove</button></form>
+</details>
+</div>
+{{end}}{{end}}

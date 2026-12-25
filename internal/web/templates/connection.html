@@ -1,0 +1,23 @@
+{{define "content"}}{{with .Data}}
+<div class="narrow">
+<h1>Connection</h1>
+{{if .Problem}}<div class="flash bad"><p><b>Problem:</b> {{.Problem}}</p></div>{{end}}
+{{range .Groups}}
+<h2>{{.Title}}</h2>
+<ul class="group">
+{{range .Items}}<li><span class="badge {{if .OK}}good{{else}}bad{{end}}" aria-hidden="true">{{if .OK}}✓{{else}}!{{end}}</span><span>{{if not .OK}}<b>Missing.</b> {{end}}{{.Text}}</span></li>{{end}}
+</ul>
+{{if .Note}}<p class="hint under">{{.Note}}.</p>{{end}}
+{{end}}
+<h2>Test workout</h2>
+<div class="group pad">
+  <p>A 17-minute workout on your intervals.icu calendar for tomorrow, to see that it reaches your device.</p>
+  <div class="row">
+    <form method="post" action="/test"><button>Add test workout</button></form>
+    <form method="post" action="/test/remove"><button>Remove test workout</button></form>
+  </div>
+</div>
+<h2>Account</h2>
+<div class="group"><div class="line"><a href="/setup">Change your intervals.icu key</a></div></div>
+</div>
+{{end}}{{end}}

@@ -1,0 +1,36 @@
+{{define "sun"}}<svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.9" fill="currentColor" stroke="none"/><path d="M8 1.2v1.5M8 13.3v1.5M1.2 8h1.5M13.3 8h1.5M3.2 3.2l1 1M11.8 11.8l1 1M3.2 12.8l1-1M11.8 4.2l1-1"/></svg>{{end}}
+{{define "moon"}}<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.9 10.1A6.3 6.3 0 0 1 5.9 2.1a.5.5 0 0 0-.7-.6 6.9 6.9 0 1 0 9.3 9.3.5.5 0 0 0-.6-.7z"/></svg>{{end}}
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en" data-theme="{{.Theme}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Rovets Trainer</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <span class="brand"><img src="/static/icon.svg" alt="">Rovets Trainer</span>
+  {{if .Active}}
+  <nav>
+    <a href="/"{{if eq .Active "plan"}} aria-current="page"{{end}}>Calendar</a>
+    <a href="/profile"{{if eq .Active "profile"}} aria-current="page"{{end}}>Training Plan</a>
+    <a href="/connection"{{if eq .Active "connection"}} aria-current="page"{{end}}>Connection</a>
+    <a href="/rules"{{if eq .Active "rules"}} aria-current="page"{{end}}>Rules</a>
+  </nav>
+  <div class="tools">
+    <form class="theme" method="post" action="/theme">
+      {{range .Switches}}<button class="switch {{.Class}}" name="theme" value="{{.Next}}" role="switch" aria-checked="{{.Dark}}" aria-label="Dark mode" title="{{if .Dark}}Switch to light{{else}}Switch to dark{{end}}">{{template "sun"}}{{template "moon"}}<span class="knob">{{template "sun"}}{{template "moon"}}</span></button>
+      {{end}}
+    </form>
+    <form method="post" action="/quit"><button class="quiet">Quit</button></form>
+  </div>
+  {{end}}
+</header>
+<main>
+{{with .Flash}}<div class="flash{{if .Bad}} bad{{end}}" role="status"><p>{{if .Bad}}<b>Problem:</b> {{end}}{{.Text}}</p>{{range .Lines}}<p>{{.}}</p>{{end}}</div>{{end}}
+{{template "content" .}}
+</main>
+</body>
+</html>{{end}}
