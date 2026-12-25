@@ -74,3 +74,7 @@ Needs Go 1.27 or later.
 | `internal/secrets` | System keychain |
 | `internal/fakeintervals` | Stand-in for intervals.icu, for tests |
 | `packaging/mac` | The Mac app |
+
+## License
+
+MIT, see [LICENSE](LICENSE).
